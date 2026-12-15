@@ -130,6 +130,7 @@
 #针对小米移动的误杀放行规则
 @@||apm-rum.inf.miui.com^$important
 #针对搜狗输入法的误杀放行规则
+@@||indivi-cdn-v6.shouji.sogou.com^$important
 @@input.shouji.sogou.com^$important
 #针对手心输入法的误杀放行规则
 @@shouji.360.cn^$important
@@ -162,3 +163,8 @@
 @@||m.sm.cn^$important,denyallow=dns.m.sm.cn
 #
 @@||cloud.nikke-kr.com^$important
+#放行小米/澎湃病毒库更新域名
+@@||update.avlyun.sec.miui.com^$important
+@@||miav-cse.avlyun.com^$important
+@@||sdkconf.avlyun.com^$important
+@@||api.miui.security.xiaomi.com^$important

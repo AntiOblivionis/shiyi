@@ -67,6 +67,7 @@
 #酷安残留广告拦截，勿删
 ||anythinktech.com^$important
 ||birdgesdk.com^$important
+||miwuhuishou.com^$important
 #############################
 ||topdalao.lanzoui.com^$important
 ||z23r562938.iask.in^$important
@@ -778,7 +779,6 @@
 ||vegslb.com^$important
 ||siomxity.com^$important
 ||lf-fe.fqnovelstatic.com^$important
-||open.douyin.com^$important
 ||*-open.douyin.com^$important
 ||vod-settings.bytedanceapi.com^$important
 ||ug-data.mihoyo.com^$important
@@ -1117,8 +1117,6 @@
 ||dcloud.net.cn^$important
 #拦截小米云控监控后门域名
 ||flash.sec.miui.com^$important
-||api.sec.miui.com^$important
-||virus-engine.sec.miui.com^$important
 ||detection-aigc.engine.miui.com^$important
 ||fraud-detection.engine.miui.com^$important
 ||dm.wo.com.cn^$important
@@ -1128,7 +1126,6 @@
 ||pn-tracking-bak.onetrack.mi.com^$important
 ||framework.sec.miui.com^$important
 ||data.pt.xiaomi.com^$important
-||find.api.micloud.xiaomi.net^$important
 ||miui-xiaomishop.retail.xiaomi.com^$important
 ||nptapi.mioffice.cn^$important
 #拦截OPPO云控监控后门域名
@@ -1139,6 +1136,7 @@
 ||fxltsbl.com^$important
 ||tydevice.com^$important
 #针对下厨房App的广告拦截规则
+||track.xiachufang.com^$important
 ||adtrack.qianwen.com^$important
 ||clickc.admaster.com.cn^$important
 ||union.eff.qq.com^$important
