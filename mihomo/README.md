@@ -54,10 +54,10 @@ rule-providers:
     path: ./rules/fuckad-wildcard.txt
     interval: 86400
 rules:
-<!-- denyallow-holes:start -->
+# denyallow-holes:start
   - DOMAIN-SUFFIX,adn.tapapis.cn,REJECT
   - DOMAIN-SUFFIX,dns.m.sm.cn,REJECT
-<!-- denyallow-holes:end -->
+# denyallow-holes:end
   - RULE-SET,fuckad-allow,DIRECT
   - RULE-SET,fuckad-wildcard,REJECT
   - RULE-SET,fuckad,REJECT

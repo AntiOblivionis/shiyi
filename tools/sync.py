@@ -527,7 +527,7 @@ def main(argv=None) -> int:
         text = readme_path.read_text(encoding="utf-8")
         hole_lines = "".join(f"  - DOMAIN-SUFFIX,{h},REJECT\n" for h in denyallow_holes(src))
         new_text = re.sub(
-            r"(<!-- denyallow-holes:start -->\n).*?(<!-- denyallow-holes:end -->)",
+            r"(# denyallow-holes:start\n).*?(# denyallow-holes:end)",
             lambda m: m.group(1) + hole_lines + m.group(2),
             text, flags=re.S,
         )
