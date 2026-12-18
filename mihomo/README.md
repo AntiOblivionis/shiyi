@@ -53,6 +53,19 @@ rule-providers:
     url: "https://raw.githubusercontent.com/AntiOblivionis/shiyi/main/mihomo/fuckad-wildcard.txt"
     path: ./rules/fuckad-wildcard.txt
     interval: 86400
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  override-destination: false
+  sniff:
+    TLS:
+      ports: [443, 8443]
+    HTTP:
+      ports: [80, 8080]
+      override-destination: true
+    QUIC:
+      ports: [443, 8443]
 rules:
 # denyallow-holes:start
   - DOMAIN-SUFFIX,adn.tapapis.cn,REJECT
@@ -71,4 +84,8 @@ Notes:
   subdomains under restored parent domains (e.g. under `umeng.com`) will
   be blocked.
 - REJECT only covers traffic routed through mihomo; apps using their own
-  DoH can bypass it.
+  DoH can bypass it. The sniffer block mirrors the module's SNI filter
+  ports (TLS/QUIC 443/8443, HTTP 80/8080) so connections that bypass DNS
+  still match domain rules by SNI/Host. `override-destination: false`
+  keeps fake-ip routing intact; the sniffed domain is still used for rule
+  matching.
