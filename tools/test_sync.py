@@ -95,9 +95,9 @@ class TestClassicalExtras(unittest.TestCase):
         goodbye = "||103.224.182.210^\n||117.254.84.212:3000^\n||dl_dir.qq.com^\n||amazon.com/path^\n||ads.example.com^"
         block = "||216.239.35.0/24^$important\n||recommend_list.baidu.com^$important\n||diyibanzhu^$important"
         lines, report = classical_extras(goodbye, block)
-        self.assertIn("IP-CIDR,103.224.182.210/32,no-resolve", lines)
-        self.assertIn("IP-CIDR,117.254.84.212/32,no-resolve", lines)
-        self.assertIn("IP-CIDR,216.239.35.0/24,no-resolve", lines)
+        self.assertIn("IP-CIDR,103.224.182.210/32", lines)
+        self.assertIn("IP-CIDR,117.254.84.212/32", lines)
+        self.assertIn("IP-CIDR,216.239.35.0/24", lines)
         self.assertIn("DOMAIN-SUFFIX,dl_dir.qq.com", lines)
         self.assertIn("DOMAIN-SUFFIX,recommend_list.baidu.com", lines)
         self.assertIn("DOMAIN,diyibanzhu", lines)
@@ -113,13 +113,14 @@ class TestAllowLines(unittest.TestCase):
             "\n@@||shouji.example.cn^$important"              # exact block overlap: omitted
             "\n@@||log.dailygn.example.com^$important"        # block wildcard covers: omitted
             "\n@@||cnlogs.umeng.example.com^$important"       # kept
-            "\n@@||m.sm.example.cn^$important,denyallow=dns.m.sm.example.cn"  # exact only
+            "\n@@||m.sm.example.cn^$important,denyallow=dns.m.sm.example.cn"  # suffix; hole via inline rule
             "\n@@||*push.*^$important"
             "\n@@||quark.*^$important"
         )
         lines, report = allow_lines(parse_sources(goodbye, shiyi_block, shiyi_allow))
         self.assertIn("DOMAIN-SUFFIX,cnlogs.umeng.example.com", lines)
-        self.assertIn("DOMAIN,m.sm.example.cn", lines)
+        self.assertIn("DOMAIN-SUFFIX,m.sm.example.cn", lines)
+        self.assertEqual(report["denyallow_holes"], ["dns.m.sm.example.cn"])
         self.assertIn("DOMAIN-WILDCARD,*push.*", lines)
         self.assertIn("DOMAIN-WILDCARD,quark.*", lines)
         self.assertIn("DOMAIN-WILDCARD,*.quark.*", lines)
@@ -127,3 +128,27 @@ class TestAllowLines(unittest.TestCase):
         self.assertIn("DOMAIN-SUFFIX,grpc.biliapi.example.net", lines)
         self.assertIn("DOMAIN-SUFFIX,shouji.example.cn", lines)
         self.assertIn("DOMAIN-SUFFIX,log.dailygn.example.com", lines)
+
+
+class TestAuthorAghSources(unittest.TestCase):
+    def test_goodbye_allow_urlhaus_and_url_allow(self):
+        goodbye, shiyi_block, shiyi_allow = base_rules()
+        goodbye += "\n||wl.example.com^\n||ads.example.net^"
+        goodbye_allow = "\n".join(
+            [f"@@||ga{i}.example.com^" for i in range(26)]
+            + ["@@||wl.example.com^", "@@||x.example.com^$generichide",
+               "@@#.banner$image,domain=y.example.com"]
+        )
+        urlhaus = "\n".join(
+            [f"||uh{i}.example.com^" for i in range(501)] + ["||ads.example.net^"]
+        )
+        shiyi_allow += "\n@@|https://shouji.example.com^\n@@|http://shouji.example.com^"
+        src = parse_sources(goodbye, shiyi_block, shiyi_allow, goodbye_allow, urlhaus)
+        entries, _ = mihomo_domains(src)
+        self.assertNotIn("wl.example.com", entries)       # GOODBYEADS allow wins
+        self.assertIn("ads.example.net", entries)          # URLHaus block kept
+        self.assertIn("uh0.example.com", entries)          # URLHaus added
+        lines, _ = allow_lines(src)
+        self.assertIn("DOMAIN-SUFFIX,wl.example.com", lines)
+        self.assertIn("DOMAIN,shouji.example.com", lines)  # URL-anchored exact
+        self.assertFalse(any("generichide" in l or "banner" in l for l in lines))

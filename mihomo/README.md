@@ -2,28 +2,33 @@
 
 Regenerated daily by `.github/workflows/daily-sync.yml` in this fork of
 [liuzq2002/shiyi](https://github.com/liuzq2002/shiyi), which first merges
-upstream. Formula: **(GOODBYEADS + shiyi-block) − shiyi-allow** (full set,
-no intersection; per the shiyi README priority convention, allow wins
-where block and allow overlap, $denyallow holes stay blocked).
+upstream. Sources mirror the author's AdGuard Home setup
+([Adguard-Home-For-Magisk-Mod](https://github.com/liuzq2002/Adguard-Home-For-Magisk-Mod)):
+block = GOODBYEADS dns.txt + URLHaus + shiyi-block, whitelist = GOODBYEADS
+allow.txt (plain DNS rules) + shiyi-allow. Allow wins overlaps; $denyallow
+holes stay blocked via the inline REJECT lines in the snippet below
+(regenerated daily between the markers).
 
 - `fuckad.txt` — `+.domain` lines for a `behavior: domain`, `format: text`
   provider. `+.` matches the domain and all its subdomains. Parent domains
   whose subtree contains allow entries are kept, relying on the allow
   provider to exempt those children.
-- `fuckad-allow.txt` — shiyi-allow as classical lines for a DIRECT provider,
+- `fuckad-allow.txt` — whitelist as classical lines for a DIRECT provider,
   ordered first so allow wins overlaps.
 - `fuckad-wildcard.txt` — everything a domain provider cannot express, as
   `behavior: classical`, `format: text` lines: `DOMAIN-WILDCARD,pattern`
   for wildcard patterns (plus a `*.pattern` twin restoring AdGuard `||`
   subdomain-boundary semantics; needs a mihomo core with DOMAIN-WILDCARD
-  support, 2025-06 or later), `IP-CIDR,...,no-resolve` for IP/CIDR rules,
+  support, 2025-06 or later), `IP-CIDR` for IP/CIDR rules (no no-resolve:
+  this list assumes fake-ip / full resolution like AGH, so domains
+  resolving to a blocked IP are caught too),
   and `DOMAIN-SUFFIX`/`DOMAIN` for underscore or single-label hostnames.
   Path/URL rules from the sources cannot be expressed in mihomo without
   over-blocking the whole host and are dropped.
 
-Rule order matters: allow DIRECT first (allow wins overlaps, including
-against shiyi-block wildcards in the classical list), then classical
-REJECT, then the main REJECT list.
+Rule order matters: denyallow-hole REJECT lines first, then allow DIRECT
+(allow wins overlaps, including against shiyi-block wildcards in the
+classical list), then classical REJECT, then the main REJECT list.
 
 ```yaml
 rule-providers:
@@ -49,6 +54,10 @@ rule-providers:
     path: ./rules/fuckad-wildcard.txt
     interval: 86400
 rules:
+<!-- denyallow-holes:start -->
+  - DOMAIN,adn.tapapis.cn,REJECT
+  - DOMAIN,dns.m.sm.cn,REJECT
+<!-- denyallow-holes:end -->
   - RULE-SET,fuckad-allow,DIRECT
   - RULE-SET,fuckad-wildcard,REJECT
   - RULE-SET,fuckad,REJECT
@@ -56,7 +65,8 @@ rules:
 
 Notes:
 
-- Keep the three `RULE-SET` lines in this order, before any other `DIRECT`
+- Keep the hole lines and the three `RULE-SET` lines in this order, before
+  any other `DIRECT`
   rules that could match first. Without the allow provider, allowed
   subdomains under restored parent domains (e.g. under `umeng.com`) will
   be blocked.
