@@ -145,7 +145,6 @@ DOMAIN-SUFFIX,sfp.safe.baidu.com
 DOMAIN-SUFFIX,sgqcvfjvr.onet.pl
 DOMAIN-SUFFIX,shminorshort.weixin.qq.com
 DOMAIN-SUFFIX,shopping.ele.me
-DOMAIN-SUFFIX,shouji.360.cn
 DOMAIN-SUFFIX,shuzilm.cn
 DOMAIN-SUFFIX,smartcard.apps.coloros.com
 DOMAIN-SUFFIX,snowflake.qq.com
@@ -190,7 +189,9 @@ DOMAIN-WILDCARD,*-api.uc.cn
 DOMAIN-WILDCARD,*.cdn*.porn300.com
 DOMAIN-WILDCARD,*.quark.*
 DOMAIN-WILDCARD,*.s.click.*.com
+DOMAIN-WILDCARD,*input.shouji.sogou.com
 DOMAIN-WILDCARD,*push.*
+DOMAIN-WILDCARD,*shouji.360.cn
 DOMAIN-WILDCARD,cdn*.porn300.com
 DOMAIN-WILDCARD,quark.*
 DOMAIN-WILDCARD,s.click.*.com

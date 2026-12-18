@@ -142,6 +142,8 @@ DOMAIN-WILDCARD,gcw*.2liang.cn
 DOMAIN-WILDCARD,*.gcw*.2liang.cn
 DOMAIN-WILDCARD,geotargetly-api-*.com
 DOMAIN-WILDCARD,*.geotargetly-api-*.com
+DOMAIN-WILDCARD,hbbtv.*.de
+DOMAIN-WILDCARD,*.hbbtv.*.de
 DOMAIN-WILDCARD,hn-ping*.hashnode.com
 DOMAIN-WILDCARD,*.hn-ping*.hashnode.com
 DOMAIN-WILDCARD,hostingcloud.*.wasm

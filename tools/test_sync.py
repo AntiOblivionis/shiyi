@@ -80,8 +80,9 @@ class TestRules(unittest.TestCase):
         patterns, report = wildcard_patterns(src, main)
         self.assertIn("*-adnet.example.com", patterns)
         self.assertIn("tnc*-aliec*.example.com", patterns)  # + 黑
-        self.assertNotIn("*push.example.org", patterns)  # matches allow domain
-        self.assertIn("*push.example.org", report["wildcard_dropped_by_allow"])
+        # Pattern overlapping an allow domain is kept; allow DIRECT is
+        # ordered first and exempts the overlap.
+        self.assertIn("*push.example.org", patterns)
         self.assertNotIn("*.covered.example.net", patterns)  # redundant vs +.covered
         self.assertIn("*.covered.example.net", report["wildcard_dropped_redundant"])
 

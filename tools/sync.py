@@ -58,6 +58,7 @@ class DomainRule:
     domain: str
     wildcard: bool = False
     denyallow: tuple[str, ...] = ()
+    unanchored: bool = False
 
     def is_denied(self, host: str) -> bool:
         if not self.denyallow:
@@ -67,6 +68,9 @@ class DomainRule:
     def matches(self, host: str) -> bool:
         if self.is_denied(host):
             return False
+        if self.unanchored:
+            # @@host^ without ||: AGH matches any hostname ending with host.
+            return host.lower().rstrip(".").endswith(self.domain)
         for part in ancestors(host):
             if self.wildcard:
                 expr = re.escape(self.domain).replace(r"\*", ".*")
@@ -116,10 +120,13 @@ def parse_rule(line: str, allow: bool = False) -> DomainRule | None:
         s = s[2:]
     elif allow:
         return None
+    unanchored = False
     if s.startswith("||"):
         s = s[2:]
     elif not allow:
         return None
+    else:
+        unanchored = True
     denyallow: tuple[str, ...] = ()
     if "$" in s:
         s, options = s.split("$", 1)
@@ -150,16 +157,16 @@ def parse_rule(line: str, allow: bool = False) -> DomainRule | None:
     if "*" in s:
         if not re.fullmatch(r"[a-z0-9.*_-]+", s) or s.count(".") < 1:
             return None
-        return DomainRule(s, True, denyallow)
+        return DomainRule(s, True, denyallow, unanchored)
     if not valid_host(s):
         return None
-    return DomainRule(s, False, denyallow)
+    return DomainRule(s, False, denyallow, unanchored)
 
 
 class RuleMatcher:
     def __init__(self, rules: list[DomainRule]):
-        self.exact = {r.domain for r in rules if not r.wildcard and not r.denyallow}
-        self.exact_with_deny = [r for r in rules if not r.wildcard and r.denyallow]
+        self.exact = {r.domain for r in rules if not r.wildcard and not r.denyallow and not r.unanchored}
+        self.exact_with_deny = [r for r in rules if not r.wildcard and (r.denyallow or r.unanchored)]
         self.wild = [r for r in rules if r.wildcard]
 
     def matches(self, host: str) -> bool:
@@ -307,8 +314,9 @@ def mihomo_domains(src) -> tuple[list[str], dict]:
 def wildcard_patterns(src, main_domains: list[str]) -> tuple[list[str], dict]:
     """Wildcard patterns for a classical provider (DOMAIN-WILDCARD lines).
 
-    GOODBYEADS wildcard patterns that match an allow-listed domain are
-    dropped (主 − 白); shiyi block patterns are kept as-is (+ 黑). Simple
+    Wildcard patterns overlapping allow entries are kept: the allow DIRECT
+    provider is ordered first and exempts the overlap, while the pattern
+    still blocks non-allowed hosts. Simple
     `*.domain` patterns already covered by a `+.domain` entry in the main
     list are redundant and dropped.
     """
@@ -322,11 +330,7 @@ def wildcard_patterns(src, main_domains: list[str]) -> tuple[list[str], dict]:
 
     kept, dropped_allow, dropped_redundant = set(), [], []
     for r in black:
-        if not r.wildcard:
-            continue
-        if any(glob_match(r.domain, d) for d in allow_domains):
-            dropped_allow.append(r.domain)
-        else:
+        if r.wildcard:
             kept.add(r.domain)
     for r in author_black:
         if r.wildcard:
@@ -358,7 +362,9 @@ def allow_lines(src) -> tuple[list[str], dict]:
     """
     lines = set()
     for r in all_allow_rules(src):
-        if r.wildcard:
+        if r.unanchored and not r.wildcard:
+            lines.add(f"DOMAIN-WILDCARD,*{r.domain}")
+        elif r.wildcard:
             lines.add(f"DOMAIN-WILDCARD,{r.domain}")
             if not r.domain.startswith("*"):
                 lines.add(f"DOMAIN-WILDCARD,*.{r.domain}")
