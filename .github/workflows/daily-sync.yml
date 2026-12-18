@@ -45,9 +45,9 @@ jobs:
         run: python tools/sync.py
       - name: Commit lists and upstream merge
         run: |
-          git add mihomo/fuckad.txt mihomo/fuckad-wildcard.txt
+          git add mihomo/fuckad.txt mihomo/fuckad-wildcard.txt mihomo/fuckad-allow.txt
           if ! git diff --cached --quiet; then
-            git commit -m "Update mihomo provider lists ($(grep -c '^' mihomo/fuckad.txt) domains + $(grep -c '^' mihomo/fuckad-wildcard.txt) wildcards)"
+            git commit -m "Update mihomo provider lists ($(grep -c '^' mihomo/fuckad.txt) domains + $(grep -c '^' mihomo/fuckad-wildcard.txt) classical + $(grep -c '^' mihomo/fuckad-allow.txt) allow)"
           fi
           git push origin HEAD:main
       - name: Upload audit report

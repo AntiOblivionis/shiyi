@@ -3629,7 +3629,6 @@
 +.a.smetrics.sovereign.com
 +.a.sodra.com
 +.a.spv.se
-+.a.ssl.msdk.qq.com
 +.a.stailisyti.space
 +.a.staticport.com
 +.a.streamed.pk
@@ -7497,7 +7496,6 @@
 +.aagprboumamaz.space
 +.aahamarketing.hubinternational.com
 +.aahcnrijhuwhq.space
-+.aaid.umeng.com
 +.aaid.uyunad.com
 +.aaildlvm.com
 +.aainfo.anz.co.nz
@@ -12338,9 +12336,7 @@
 +.aloatchuraimti.net
 +.aloftcracking.com
 +.aloftriottomato.com
-+.alog.umeng.com
 +.alogiansear.com
-+.alogus.umeng.com
 +.alohawatfiv.cyou
 +.alonedisallowrearview.com
 +.alonefabulous.com
@@ -16701,7 +16697,6 @@
 +.audhwnmaanyqg.website
 +.audiblyacademyadaptation.com
 +.audiblyjinx.com
-+.audid.umeng.com
 +.audience-mostread.r7.com
 +.audience-pccw.viu.com
 +.audience.acpm.fr
@@ -22756,7 +22751,6 @@
 +.ccpvq7fgy.com
 +.ccqfqdwfdcvjo.online
 +.ccrdcfkugujnl.space
-+.ccs.umeng.com
 +.ccshymxkbepsl.online
 +.cctblmittniqn.space
 +.cctpyneuuiuwn.site
@@ -27248,6 +27242,7 @@
 +.ctmpjhldreytz.space
 +.ctnetwork.hu
 +.ctnsnet.com
++.ctobsnssdk.com
 +.ctogcnmaxzfao.online
 +.ctogdpoqpvduz.website
 +.ctosrd.com
@@ -31399,7 +31394,6 @@
 +.di.ifolor.nl
 +.di.ifolor.se
 +.di.spreadmorelove.ch
-+.di.ssl.msdk.qq.com
 +.di028lywwye7s.cloudfront.net
 +.di2.zooplus.es
 +.di2e2m1cmrtc9.cloudfront.net
@@ -40230,6 +40224,7 @@
 +.fossickmassig.cyou
 +.fossulafl.shop
 +.fossulakokil.cyou
++.fotao9.com
 +.fotchedshtchee.cfd
 +.fotwupmfmlace.space
 +.foudebfbfvsom.space
@@ -49405,6 +49400,7 @@
 +.inexperiencedfloor.pro
 +.inexperiencedunseensuggested.com
 +.ineywgblszbu.com
++.inf.miui.com
 +.infacefusiblerandite.qpon
 +.infameeagled.com
 +.infamous-growth.pro
@@ -66343,6 +66339,7 @@
 +.msbnmxmbjgchc.space
 +.msboul.gruenwelt.de
 +.mscorkmjoxgwu.site
++.msdk.qq.com
 +.msdoj.com
 +.mseeru.faz.net
 +.msfevrhvdychf.online
@@ -74593,7 +74590,6 @@
 +.playvideodirect.com
 +.plbcsd.vidaxl.se
 +.plbpzwoxisdwb.website
-+.plbslog.umeng.com
 +.plbusiness.samsung.com
 +.plclick.com
 +.plcryvjdkzvnt.online
@@ -85907,6 +85903,7 @@
 +.shotmanwoodies.cyou
 +.shotsfustier.cyou
 +.shouji.360.cn
++.shouji.sogou.com
 +.shoukigaigoors.net
 +.shouldercommandmentlimitless.com
 +.show-creative1.com
@@ -94710,7 +94707,6 @@
 +.success.azzure-it.com
 +.success.benico.com
 +.success.coface.com
-+.success.ctobsnssdk.com
 +.success.definitive-results.com
 +.success.ebmcatalyst.com
 +.success.ebmsoftware.com
@@ -97303,6 +97299,7 @@
 +.tele2.actonservice.com
 +.telechargementdirect.net
 +.telecid.ru
++.telecome.cn
 +.telecomout502.net
 +.teledusdoeg.com
 +.telegorda.net
@@ -98814,7 +98811,6 @@
 +.toathoule.com
 +.toatoatiaraonker.cfd
 +.tobaltoyon.com
-+.tobapplog.ctobsnssdk.com
 +.tobapplog.tobsnssdk.com
 +.toblog.snssdk.com
 +.toblog.tobsnssdk.com
@@ -104306,8 +104302,6 @@
 +.ulog2-us.kwaipros.com
 +.ulogjs.gifshow.com
 +.ulogjs.ksapisrv.com
-+.ulogs.umeng.com
-+.ulogs.umengcloud.com
 +.ulogs1.ksapisrv.com
 +.ulogs2.ksapisrv.com
 +.uloncusasprete.qpon
@@ -104402,7 +104396,9 @@
 +.umdpva.gakumado.mynavi.jp
 +.umdwwuasqcdar.online
 +.umebella.com
++.umeng.com
 +.umengacs.m.taobao.com
++.umengcloud.com
 +.umengjmacs.m.taobao.com
 +.umeqaqdcvviwd.space
 +.umesnmzovqt.com
@@ -104443,6 +104439,7 @@
 +.umrzrffkrjqor.space
 +.umsbpofguwypv.space
 +.umsgpfloirafp.site
++.umsns.com
 +.umspecrek.ru
 +.umspldvgoshrt.online
 +.umssvcwqpokjt.online
@@ -105894,7 +105891,6 @@
 +.utmostsecond.com
 +.utmtmkfjbitxzlhijfce.top
 +.utnbfoeokjxuz.website
-+.utoken.umeng.com
 +.utoumine.net
 +.utqsamjgxtrhv.website
 +.utrabixfwlgyq.site

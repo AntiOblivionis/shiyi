@@ -9,6 +9,11 @@ and therefore win where block and allow overlap.
 
 Outputs:
 - mihomo/fuckad.txt: full set as `+.domain` lines (behavior: domain).
+  Parent domains whose subtree contains allow entries are kept; the allow
+  provider below exempts those children, so it must be ordered first.
+- mihomo/fuckad-allow.txt: shiyi-allow as classical lines for a DIRECT
+  provider ordered before the REJECT providers. Allow entries covered by
+  shiyi-block are omitted, preserving 黑 > 白 priority.
 - mihomo/fuckad-wildcard.txt: everything a domain provider cannot express,
   as classical lines: `DOMAIN-WILDCARD,pattern` for wildcard patterns
   (plus a `*.pattern` twin restoring AdGuard `||` subdomain-boundary
@@ -216,11 +221,11 @@ def prune_nested(domains) -> list[str]:
 def mihomo_domains(src) -> tuple[list[str], dict]:
     """Full 主 − 白 + 黑 set for a mihomo domain rule-provider.
 
-    A single domain-behavior list cannot express "parent except allowed
-    child", so a GOODBYEADS entry whose subtree overlaps the allow list is
-    dropped whole (specific subdomain entries under it usually remain).
-    Shiyi block entries are added after the subtraction and are kept even
-    where they overlap the allow list. Wildcard rules are skipped.
+    A GOODBYEADS entry that is itself allow-matched is dropped. A strict
+    parent of an allow entry is kept, relying on the allow DIRECT provider
+    (ordered first) to exempt the allowed children. Shiyi block entries are
+    added after the subtraction and are kept even where they overlap the
+    allow list. Wildcard rules go to the classical list.
     """
     black, author_black, author_allow = src["black"], src["author_black"], src["author_allow"]
     allow_matcher = RuleMatcher(author_allow)
@@ -228,12 +233,12 @@ def mihomo_domains(src) -> tuple[list[str], dict]:
     block_domains = {r.domain for r in author_black if not r.wildcard}
     excluded = sorted(d for d in goodbye_domains if allow_matcher.can_match_descendant(d))
     dropped_parents = [d for d in excluded if not allow_matcher.matches(d)]
-    full = (goodbye_domains - set(excluded)) | block_domains
+    full = (goodbye_domains - (set(excluded) - set(dropped_parents))) | block_domains
     result = prune_nested(full)
     report = {
         "mihomo_entries": len(result),
         "mihomo_goodbye_excluded_by_allow": len(excluded),
-        "mihomo_dropped_parent_domains": dropped_parents,
+        "mihomo_restored_parent_domains": dropped_parents,
         "mihomo_goodbye_rules": len(black),
         "mihomo_shiyi_block_rules": len(author_black),
         "formula": "GOODBYEADS - shiyi allow + shiyi block (full, no intersection)",
@@ -281,6 +286,44 @@ def wildcard_patterns(src, main_domains: list[str]) -> tuple[list[str], dict]:
         "wildcard_dropped_redundant": dropped_redundant,
     }
     return result, report
+
+
+def allow_lines(src) -> tuple[list[str], dict]:
+    """shiyi-allow as classical lines for a DIRECT provider ordered first.
+
+    Allow entries covered by shiyi-block (equal to or under a block domain,
+    or matching a block wildcard) are omitted so 黑 keeps priority over 白,
+    per the 主 − 白 + 黑 formula. Denyallow rules become exact DOMAIN lines
+    only, since classical rules cannot express "suffix except hole"; their
+    other subdomains stay blocked by the main list.
+    """
+    author_black, author_allow = src["author_black"], src["author_allow"]
+    block_exact = {r.domain for r in author_black if not r.wildcard}
+    block_wild = [r.domain for r in author_black if r.wildcard]
+
+    def glob_match(pattern: str, host: str) -> bool:
+        expr = re.escape(pattern).replace(r"\*", ".*")
+        return re.fullmatch(expr, host, flags=re.I) is not None
+
+    def covered_by_block(domain: str) -> bool:
+        if any(part in block_exact for part in ancestors(domain)):
+            return True
+        return any(glob_match(p, domain) for p in block_wild)
+
+    lines, omitted = [], []
+    for r in sorted(author_allow, key=lambda r: r.domain):
+        if r.wildcard:
+            lines.append(f"DOMAIN-WILDCARD,{r.domain}")
+            if not r.domain.startswith("*"):
+                lines.append(f"DOMAIN-WILDCARD,*.{r.domain}")
+        elif covered_by_block(r.domain):
+            omitted.append(r.domain)
+        elif r.denyallow:
+            lines.append(f"DOMAIN,{r.domain}")
+        else:
+            lines.append(f"DOMAIN-SUFFIX,{r.domain}")
+    report = {"allow_entries": len(lines), "allow_omitted_block_wins": sorted(omitted)}
+    return lines, report
 
 
 def classical_extras(goodbye: str, shiyi_block: str) -> tuple[list[str], dict]:
@@ -378,6 +421,7 @@ def main(argv=None) -> int:
     p.add_argument("--shiyi-allow", default="shiyi-allow.txt")
     p.add_argument("--mihomo-output", default="mihomo/fuckad.txt")
     p.add_argument("--wildcard-output", default="mihomo/fuckad-wildcard.txt")
+    p.add_argument("--allow-output", default="mihomo/fuckad-allow.txt")
     p.add_argument("--min-mihomo-entries", type=int, default=50_000)
     args = p.parse_args(argv)
     goodbye, shiyi_block, shiyi_allow, source_report = fetch_sources(
@@ -393,6 +437,8 @@ def main(argv=None) -> int:
     report.update(wildcard_report)
     extras, extras_report = classical_extras(goodbye, shiyi_block)
     report.update(extras_report)
+    allow_out, allow_report = allow_lines(src)
+    report.update(allow_report)
     report.update(source_report)
     report["generated_at_utc"] = datetime.now(timezone.utc).isoformat()
     out = Path(args.output)
@@ -414,11 +460,15 @@ def main(argv=None) -> int:
     wildcard_path.write_text(
         "".join(f"{line}\n" for line in classical_lines), encoding="utf-8"
     )
+    allow_path = Path(args.allow_output)
+    allow_path.parent.mkdir(parents=True, exist_ok=True)
+    allow_path.write_text("".join(f"{line}\n" for line in allow_out), encoding="utf-8")
     print(json.dumps({
         "mihomo_entries": len(mihomo),
+        "allow_entries": len(allow_out),
         "wildcard_entries": len(wildcards),
         "classical_lines": len(classical_lines),
-        "dropped_parent_domains": report["mihomo_dropped_parent_domains"],
+        "restored_parent_domains": report["mihomo_restored_parent_domains"],
     }, ensure_ascii=False))
     return 0
 

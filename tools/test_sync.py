@@ -6,6 +6,7 @@ from sync import (
     mihomo_domains,
     parse_rule,
     parse_sources,
+    allow_lines,
     classical_extras,
     wildcard_patterns,
 )
@@ -62,11 +63,12 @@ class TestRules(unittest.TestCase):
         entries, report = mihomo_domains(parse_sources(goodbye, shiyi_block, shiyi_allow))
         self.assertNotIn("ads.example.net", entries)  # 主 − 白
         self.assertIn("extra.example.org", entries)  # + 黑
-        # Parent overlapping an allowed child is dropped whole; the specific
-        # subdomain entry under it remains.
-        self.assertNotIn("umeng.example.com", entries)
-        self.assertIn("aaid.umeng.example.com", entries)
-        self.assertIn("umeng.example.com", report["mihomo_dropped_parent_domains"])
+        # Parent overlapping an allowed child is restored; the allow DIRECT
+        # provider exempts the child, and the specific subdomain entry is
+        # pruned under the parent.
+        self.assertIn("umeng.example.com", entries)
+        self.assertNotIn("aaid.umeng.example.com", entries)
+        self.assertIn("umeng.example.com", report["mihomo_restored_parent_domains"])
 
     def test_wildcard_patterns(self):
         goodbye, shiyi_block, shiyi_allow = base_rules()
@@ -100,3 +102,28 @@ class TestClassicalExtras(unittest.TestCase):
         self.assertIn("DOMAIN-SUFFIX,recommend_list.baidu.com", lines)
         self.assertIn("DOMAIN,diyibanzhu", lines)
         self.assertFalse(any("amazon" in line for line in lines))  # path rule dropped
+
+
+class TestAllowLines(unittest.TestCase):
+    def test_block_wins_and_denyallow(self):
+        goodbye, shiyi_block, shiyi_allow = base_rules()
+        shiyi_block += "\n||biliapi.example.net^$important\n||shouji.example.cn^$important\n||log.*^$important"
+        shiyi_allow += (
+            "\n@@||grpc.biliapi.example.net^$important"      # under block parent: omitted
+            "\n@@||shouji.example.cn^$important"              # exact block overlap: omitted
+            "\n@@||log.dailygn.example.com^$important"        # block wildcard covers: omitted
+            "\n@@||cnlogs.umeng.example.com^$important"       # kept
+            "\n@@||m.sm.example.cn^$important,denyallow=dns.m.sm.example.cn"  # exact only
+            "\n@@||*push.*^$important"
+            "\n@@||quark.*^$important"
+        )
+        lines, report = allow_lines(parse_sources(goodbye, shiyi_block, shiyi_allow))
+        self.assertIn("DOMAIN-SUFFIX,cnlogs.umeng.example.com", lines)
+        self.assertIn("DOMAIN,m.sm.example.cn", lines)
+        self.assertIn("DOMAIN-WILDCARD,*push.*", lines)
+        self.assertIn("DOMAIN-WILDCARD,quark.*", lines)
+        self.assertIn("DOMAIN-WILDCARD,*.quark.*", lines)
+        self.assertEqual(
+            report["allow_omitted_block_wins"],
+            ["grpc.biliapi.example.net", "log.dailygn.example.com", "shouji.example.cn"],
+        )

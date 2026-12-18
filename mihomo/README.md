@@ -6,7 +6,12 @@ upstream. Formula: **GOODBYEADS − shiyi-allow + shiyi-block** (full set, no
 intersection; block wins where block and allow overlap).
 
 - `fuckad.txt` — `+.domain` lines for a `behavior: domain`, `format: text`
-  provider. `+.` matches the domain and all its subdomains.
+  provider. `+.` matches the domain and all its subdomains. Parent domains
+  whose subtree contains allow entries are kept, relying on the allow
+  provider to exempt those children.
+- `fuckad-allow.txt` — shiyi-allow as classical lines for a DIRECT provider.
+  Allow entries covered by shiyi-block are omitted, preserving block
+  priority.
 - `fuckad-wildcard.txt` — everything a domain provider cannot express, as
   `behavior: classical`, `format: text` lines: `DOMAIN-WILDCARD,pattern`
   for wildcard patterns (plus a `*.pattern` twin restoring AdGuard `||`
@@ -15,6 +20,9 @@ intersection; block wins where block and allow overlap).
   and `DOMAIN-SUFFIX`/`DOMAIN` for underscore or single-label hostnames.
   Path/URL rules from the sources cannot be expressed in mihomo without
   over-blocking the whole host and are dropped.
+
+Rule order matters: classical REJECT first (its shiyi-block wildcards must
+win over the allow list), then allow DIRECT, then the main REJECT list.
 
 ```yaml
 rule-providers:
@@ -25,6 +33,13 @@ rule-providers:
     url: "https://raw.githubusercontent.com/AntiOblivionis/shiyi/main/mihomo/fuckad.txt"
     path: ./rules/fuckad.txt
     interval: 86400
+  fuckad-allow:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://raw.githubusercontent.com/AntiOblivionis/shiyi/main/mihomo/fuckad-allow.txt"
+    path: ./rules/fuckad-allow.txt
+    interval: 86400
   fuckad-wildcard:
     type: http
     behavior: classical
@@ -33,16 +48,16 @@ rule-providers:
     path: ./rules/fuckad-wildcard.txt
     interval: 86400
 rules:
-  - RULE-SET,fuckad,REJECT
   - RULE-SET,fuckad-wildcard,REJECT
+  - RULE-SET,fuckad-allow,DIRECT
+  - RULE-SET,fuckad,REJECT
 ```
 
 Notes:
 
-- Put the `RULE-SET` lines before any `DIRECT` rules that could match first.
+- Keep the three `RULE-SET` lines in this order, before any other `DIRECT`
+  rules that could match first. Without the allow provider, allowed
+  subdomains under restored parent domains (e.g. under `umeng.com`) will
+  be blocked.
 - REJECT only covers traffic routed through mihomo; apps using their own
   DoH can bypass it.
-- A GOODBYEADS parent domain whose subtree contains a shiyi-allow entry is
-  dropped whole, since one domain list cannot express "parent except allowed
-  child"; specific subdomain entries under it usually remain. The dropped
-  parents are listed in the workflow's report artifact.
