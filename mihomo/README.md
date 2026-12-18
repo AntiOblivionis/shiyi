@@ -1,11 +1,16 @@
-# mihomo provider list
+# mihomo provider lists
 
-`fuckad.txt` is regenerated daily by `.github/workflows/daily-sync.yml` in
-this fork of [liuzq2002/shiyi](https://github.com/liuzq2002/shiyi).
+Regenerated daily by `.github/workflows/daily-sync.yml` in this fork of
+[liuzq2002/shiyi](https://github.com/liuzq2002/shiyi), which first merges
+upstream. Formula: **GOODBYEADS − shiyi-allow + shiyi-block** (full set, no
+intersection; block wins where block and allow overlap).
 
-Formula: **GOODBYEADS − shiyi-allow + shiyi-block** (full set, no
-intersection). Each line is `+.domain`, matching the domain and all its
-subdomains, for a mihomo `behavior: domain`, `format: text` rule-provider:
+- `fuckad.txt` — `+.domain` lines for a `behavior: domain`, `format: text`
+  provider. `+.` matches the domain and all its subdomains.
+- `fuckad-wildcard.txt` — wildcard patterns a domain provider cannot
+  express, as `DOMAIN-WILDCARD,pattern` lines for a `behavior: classical`,
+  `format: text` provider (needs a mihomo core with DOMAIN-WILDCARD
+  support, 2025-06 or later).
 
 ```yaml
 rule-providers:
@@ -16,17 +21,24 @@ rule-providers:
     url: "https://raw.githubusercontent.com/AntiOblivionis/shiyi/main/mihomo/fuckad.txt"
     path: ./rules/fuckad.txt
     interval: 86400
+  fuckad-wildcard:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://raw.githubusercontent.com/AntiOblivionis/shiyi/main/mihomo/fuckad-wildcard.txt"
+    path: ./rules/fuckad-wildcard.txt
+    interval: 86400
 rules:
   - RULE-SET,fuckad,REJECT
+  - RULE-SET,fuckad-wildcard,REJECT
 ```
 
 Notes:
 
-- Put the `RULE-SET` line before any `DIRECT` rules that could match first.
+- Put the `RULE-SET` lines before any `DIRECT` rules that could match first.
 - REJECT only covers traffic routed through mihomo; apps using their own
   DoH can bypass it.
-- Wildcard rules from the sources cannot be expressed in a domain provider
-  and are skipped (counted in the workflow's report artifact).
 - A GOODBYEADS parent domain whose subtree contains a shiyi-allow entry is
   dropped whole, since one domain list cannot express "parent except allowed
-  child"; specific subdomain entries under it usually remain.
+  child"; specific subdomain entries under it usually remain. The dropped
+  parents are listed in the workflow's report artifact.
