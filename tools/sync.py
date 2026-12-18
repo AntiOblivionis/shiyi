@@ -231,6 +231,13 @@ def parse_sources(goodbye: str, shiyi_block: str, shiyi_allow: str,
     author_black = [x for x in (parse_rule(line) for line in shiyi_block_lines) if x]
     author_allow = [x for x in (parse_rule(line, allow=True) for line in shiyi_allow_lines) if x]
     goodbye_allow_rules = parse_goodbye_allow(goodbye_allow) if goodbye_allow else []
+    # AGH precedence: shiyi-block rules carry $important, GOODBYEADS allow
+    # rules do not, so block wins where they overlap.
+    _block_matcher = RuleMatcher(author_black)
+    goodbye_allow_rules = [
+        r for r in goodbye_allow_rules
+        if r.wildcard or not _block_matcher.matches(r.domain)
+    ]
     urlhaus_rules = [x for x in (parse_rule(line) for line in urlhaus.splitlines()) if x] if urlhaus else []
 
     if len(black) < 10_000 or len(author_black) < 300 or len(author_allow) < 25:

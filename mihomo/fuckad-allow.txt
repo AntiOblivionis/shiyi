@@ -3,10 +3,6 @@ DOMAIN-SUFFIX,a0.app.xiaomi.com
 DOMAIN-SUFFIX,ac.opapp.cn
 DOMAIN-SUFFIX,acs-m.koubei.com
 DOMAIN-SUFFIX,acs.m.taobao.com
-DOMAIN-SUFFIX,ad.10010.com
-DOMAIN-SUFFIX,ad.abchina.com
-DOMAIN-SUFFIX,ad.kazakinfo.com
-DOMAIN-SUFFIX,ad.ourgame.com
 DOMAIN-SUFFIX,adblock.adguard.com
 DOMAIN-SUFFIX,adcdn.pingan.com
 DOMAIN-SUFFIX,admin.mailchimp.com
@@ -17,7 +13,6 @@ DOMAIN-SUFFIX,aiinput.shouji.sogou.com
 DOMAIN-SUFFIX,aligames.com
 DOMAIN-SUFFIX,alllaw.112.2o7.net
 DOMAIN-SUFFIX,ap6.ssl.msdk.qq.com
-DOMAIN-SUFFIX,api.ads.tvb.com
 DOMAIN-SUFFIX,api.installer.xiaomi.com
 DOMAIN-SUFFIX,api.look.163.com
 DOMAIN-SUFFIX,api.miui.security.xiaomi.com
@@ -30,7 +25,6 @@ DOMAIN-SUFFIX,audid-api.taobao.com
 DOMAIN-SUFFIX,auni.telecome.cn
 DOMAIN-SUFFIX,auni.unioncom.cc
 DOMAIN-SUFFIX,banner.dna.fi
-DOMAIN-SUFFIX,broadcastlv.chat.bilibili.com
 DOMAIN-SUFFIX,broccoli.uc.cn
 DOMAIN-SUFFIX,buyad.bi-xenon.cn
 DOMAIN-SUFFIX,c.pc.qq.com
@@ -85,7 +79,6 @@ DOMAIN-SUFFIX,i.meituan.com
 DOMAIN-SUFFIX,i.snssdk.com
 DOMAIN-SUFFIX,id-card.yun.cn
 DOMAIN-SUFFIX,id.uc.cn
-DOMAIN-SUFFIX,img.ads.tvb.com
 DOMAIN-SUFFIX,img.shouji.sogou.com
 DOMAIN-SUFFIX,img.ssl.msdk.qq.com
 DOMAIN-SUFFIX,imtt.dd.qq.com

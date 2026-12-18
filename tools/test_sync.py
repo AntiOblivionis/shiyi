@@ -152,3 +152,8 @@ class TestAuthorAghSources(unittest.TestCase):
         self.assertIn("DOMAIN-SUFFIX,wl.example.com", lines)
         self.assertIn("DOMAIN,shouji.example.com", lines)  # URL-anchored exact
         self.assertFalse(any("generichide" in l or "banner" in l for l in lines))
+        # $important shiyi-block beats plain GOODBYEADS allow (AGH precedence).
+        shiyi_block2 = shiyi_block + "\n||wl.example.com^$important"
+        src2 = parse_sources(goodbye, shiyi_block2, shiyi_allow, goodbye_allow, urlhaus)
+        lines2, _ = allow_lines(src2)
+        self.assertNotIn("DOMAIN-SUFFIX,wl.example.com", lines2)
