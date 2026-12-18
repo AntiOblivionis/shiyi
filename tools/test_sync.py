@@ -6,6 +6,7 @@ from sync import (
     mihomo_domains,
     parse_rule,
     parse_sources,
+    classical_extras,
     wildcard_patterns,
 )
 
@@ -85,3 +86,17 @@ class TestRules(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestClassicalExtras(unittest.TestCase):
+    def test_ip_and_underscore_rules(self):
+        goodbye = "||103.224.182.210^\n||117.254.84.212:3000^\n||dl_dir.qq.com^\n||amazon.com/path^\n||ads.example.com^"
+        block = "||216.239.35.0/24^$important\n||recommend_list.baidu.com^$important\n||diyibanzhu^$important"
+        lines, report = classical_extras(goodbye, block)
+        self.assertIn("IP-CIDR,103.224.182.210/32,no-resolve", lines)
+        self.assertIn("IP-CIDR,117.254.84.212/32,no-resolve", lines)
+        self.assertIn("IP-CIDR,216.239.35.0/24,no-resolve", lines)
+        self.assertIn("DOMAIN-SUFFIX,dl_dir.qq.com", lines)
+        self.assertIn("DOMAIN-SUFFIX,recommend_list.baidu.com", lines)
+        self.assertIn("DOMAIN,diyibanzhu", lines)
+        self.assertFalse(any("amazon" in line for line in lines))  # path rule dropped

@@ -7,10 +7,14 @@ intersection; block wins where block and allow overlap).
 
 - `fuckad.txt` — `+.domain` lines for a `behavior: domain`, `format: text`
   provider. `+.` matches the domain and all its subdomains.
-- `fuckad-wildcard.txt` — wildcard patterns a domain provider cannot
-  express, as `DOMAIN-WILDCARD,pattern` lines for a `behavior: classical`,
-  `format: text` provider (needs a mihomo core with DOMAIN-WILDCARD
-  support, 2025-06 or later).
+- `fuckad-wildcard.txt` — everything a domain provider cannot express, as
+  `behavior: classical`, `format: text` lines: `DOMAIN-WILDCARD,pattern`
+  for wildcard patterns (plus a `*.pattern` twin restoring AdGuard `||`
+  subdomain-boundary semantics; needs a mihomo core with DOMAIN-WILDCARD
+  support, 2025-06 or later), `IP-CIDR,...,no-resolve` for IP/CIDR rules,
+  and `DOMAIN-SUFFIX`/`DOMAIN` for underscore or single-label hostnames.
+  Path/URL rules from the sources cannot be expressed in mihomo without
+  over-blocking the whole host and are dropped.
 
 ```yaml
 rule-providers:

@@ -9,8 +9,13 @@ and therefore win where block and allow overlap.
 
 Outputs:
 - mihomo/fuckad.txt: full set as `+.domain` lines (behavior: domain).
-- mihomo/fuckad-wildcard.txt: wildcard patterns that a domain provider
-  cannot express, as `DOMAIN-WILDCARD,pattern` lines (behavior: classical).
+- mihomo/fuckad-wildcard.txt: everything a domain provider cannot express,
+  as classical lines: `DOMAIN-WILDCARD,pattern` for wildcard patterns
+  (plus a `*.pattern` twin restoring AdGuard `||` subdomain-boundary
+  semantics), `IP-CIDR,...,no-resolve` for IP/CIDR rules, and
+  `DOMAIN-SUFFIX`/`DOMAIN` for underscore or single-label hostnames.
+  Path/URL rules (e.g. `||amazon.com/...^`) cannot be expressed in mihomo
+  without over-blocking the whole host and are dropped.
 
 Cloudflare DNS sync stays in the private personal_fuckad repository; this
 fork only syncs upstream and maintains these lists.
@@ -278,6 +283,47 @@ def wildcard_patterns(src, main_domains: list[str]) -> tuple[list[str], dict]:
     return result, report
 
 
+def classical_extras(goodbye: str, shiyi_block: str) -> tuple[list[str], dict]:
+    """IP/CIDR and underscore/single-label rules from 主 and 黑.
+
+    These do not parse as domain rules. IP rules become IP-CIDR with
+    no-resolve so mihomo does not resolve every unmatched domain just to
+    check them; they then only catch literal-IP destinations.
+    """
+    lines_out, ips, hosts = [], set(), set()
+    for text in (goodbye, shiyi_block):
+        for line in non_comment_lines(text):
+            if parse_rule(line) is not None:
+                continue
+            s = line.strip().removeprefix("||").split("$")[0].rstrip("^").lower()
+            try:
+                ips.add(f"{ipaddress.ip_address(s)}/32")
+                continue
+            except ValueError:
+                pass
+            try:
+                ips.add(str(ipaddress.ip_network(s, strict=False)))
+                continue
+            except ValueError:
+                pass
+            m = re.fullmatch(r"(\d+\.\d+\.\d+\.\d+):\d+", s)
+            if m:
+                try:
+                    ips.add(f"{ipaddress.ip_address(m.group(1))}/32")
+                    continue
+                except ValueError:
+                    pass
+            if re.fullmatch(r"[a-z0-9._-]+", s) and ("_" in s or "." not in s):
+                hosts.add(s)
+    for ip in sorted(ips):
+        lines_out.append(f"IP-CIDR,{ip},no-resolve")
+    for host in sorted(hosts):
+        kind = "DOMAIN-SUFFIX" if "." in host else "DOMAIN"
+        lines_out.append(f"{kind},{host}")
+    report = {"classical_ip_entries": len(ips), "classical_host_entries": sorted(hosts)}
+    return lines_out, report
+
+
 def get_bytes(url: str, max_bytes: int = 16_000_000) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     for attempt in range(3):
@@ -345,6 +391,8 @@ def main(argv=None) -> int:
         )
     wildcards, wildcard_report = wildcard_patterns(src, mihomo)
     report.update(wildcard_report)
+    extras, extras_report = classical_extras(goodbye, shiyi_block)
+    report.update(extras_report)
     report.update(source_report)
     report["generated_at_utc"] = datetime.now(timezone.utc).isoformat()
     out = Path(args.output)
@@ -355,12 +403,21 @@ def main(argv=None) -> int:
     mihomo_path.write_text("".join(f"+.{d}\n" for d in mihomo), encoding="utf-8")
     wildcard_path = Path(args.wildcard_output)
     wildcard_path.parent.mkdir(parents=True, exist_ok=True)
+    classical_lines = []
+    for w in wildcards:
+        classical_lines.append(f"DOMAIN-WILDCARD,{w}")
+        if not w.startswith("*"):
+            # AdGuard || also matches at a subdomain boundary; mihomo glob
+            # matches the whole hostname, so add the *. twin.
+            classical_lines.append(f"DOMAIN-WILDCARD,*.{w}")
+    classical_lines.extend(extras)
     wildcard_path.write_text(
-        "".join(f"DOMAIN-WILDCARD,{w}\n" for w in wildcards), encoding="utf-8"
+        "".join(f"{line}\n" for line in classical_lines), encoding="utf-8"
     )
     print(json.dumps({
         "mihomo_entries": len(mihomo),
         "wildcard_entries": len(wildcards),
+        "classical_lines": len(classical_lines),
         "dropped_parent_domains": report["mihomo_dropped_parent_domains"],
     }, ensure_ascii=False))
     return 0
