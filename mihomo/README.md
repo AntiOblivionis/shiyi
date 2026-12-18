@@ -2,16 +2,16 @@
 
 Regenerated daily by `.github/workflows/daily-sync.yml` in this fork of
 [liuzq2002/shiyi](https://github.com/liuzq2002/shiyi), which first merges
-upstream. Formula: **GOODBYEADS − shiyi-allow + shiyi-block** (full set, no
-intersection; block wins where block and allow overlap).
+upstream. Formula: **(GOODBYEADS + shiyi-block) − shiyi-allow** (full set,
+no intersection; per the shiyi README priority convention, allow wins
+where block and allow overlap, $denyallow holes stay blocked).
 
 - `fuckad.txt` — `+.domain` lines for a `behavior: domain`, `format: text`
   provider. `+.` matches the domain and all its subdomains. Parent domains
   whose subtree contains allow entries are kept, relying on the allow
   provider to exempt those children.
-- `fuckad-allow.txt` — shiyi-allow as classical lines for a DIRECT provider.
-  Allow entries covered by shiyi-block are omitted, preserving block
-  priority.
+- `fuckad-allow.txt` — shiyi-allow as classical lines for a DIRECT provider,
+  ordered first so allow wins overlaps.
 - `fuckad-wildcard.txt` — everything a domain provider cannot express, as
   `behavior: classical`, `format: text` lines: `DOMAIN-WILDCARD,pattern`
   for wildcard patterns (plus a `*.pattern` twin restoring AdGuard `||`
@@ -21,8 +21,9 @@ intersection; block wins where block and allow overlap).
   Path/URL rules from the sources cannot be expressed in mihomo without
   over-blocking the whole host and are dropped.
 
-Rule order matters: classical REJECT first (its shiyi-block wildcards must
-win over the allow list), then allow DIRECT, then the main REJECT list.
+Rule order matters: allow DIRECT first (allow wins overlaps, including
+against shiyi-block wildcards in the classical list), then classical
+REJECT, then the main REJECT list.
 
 ```yaml
 rule-providers:
@@ -48,8 +49,8 @@ rule-providers:
     path: ./rules/fuckad-wildcard.txt
     interval: 86400
 rules:
-  - RULE-SET,fuckad-wildcard,REJECT
   - RULE-SET,fuckad-allow,DIRECT
+  - RULE-SET,fuckad-wildcard,REJECT
   - RULE-SET,fuckad,REJECT
 ```
 

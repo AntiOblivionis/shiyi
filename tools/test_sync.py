@@ -105,7 +105,7 @@ class TestClassicalExtras(unittest.TestCase):
 
 
 class TestAllowLines(unittest.TestCase):
-    def test_block_wins_and_denyallow(self):
+    def test_allow_wins_and_denyallow(self):
         goodbye, shiyi_block, shiyi_allow = base_rules()
         shiyi_block += "\n||biliapi.example.net^$important\n||shouji.example.cn^$important\n||log.*^$important"
         shiyi_allow += (
@@ -123,7 +123,7 @@ class TestAllowLines(unittest.TestCase):
         self.assertIn("DOMAIN-WILDCARD,*push.*", lines)
         self.assertIn("DOMAIN-WILDCARD,quark.*", lines)
         self.assertIn("DOMAIN-WILDCARD,*.quark.*", lines)
-        self.assertEqual(
-            report["allow_omitted_block_wins"],
-            ["grpc.biliapi.example.net", "log.dailygn.example.com", "shouji.example.cn"],
-        )
+        # Allow wins overlaps: entries covered by block are still included.
+        self.assertIn("DOMAIN-SUFFIX,grpc.biliapi.example.net", lines)
+        self.assertIn("DOMAIN-SUFFIX,shouji.example.cn", lines)
+        self.assertIn("DOMAIN-SUFFIX,log.dailygn.example.com", lines)

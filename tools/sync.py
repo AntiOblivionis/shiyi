@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
 """Maintain the mihomo rule-provider lists for this fork of liuzq2002/shiyi.
 
-Formula: 主 − 白 + 黑, where 主 = GOODBYEADS dns.txt (fetched), 白 =
+Formula: (主 + 黑) − 白, where 主 = GOODBYEADS dns.txt (fetched), 白 =
 shiyi-allow.txt and 黑 = shiyi-block.txt (read from this repository, which
-the workflow first merges with upstream liuzq2002/shiyi). The allow list is
-subtracted from GOODBYEADS only; shiyi block entries are added afterwards
-and therefore win where block and allow overlap.
+the workflow first merges with upstream liuzq2002/shiyi). Per the shiyi
+README priority convention (放行优先), allow wins where block and allow
+overlap; $denyallow holes stay blocked.
 
 Outputs:
 - mihomo/fuckad.txt: full set as `+.domain` lines (behavior: domain).
   Parent domains whose subtree contains allow entries are kept; the allow
   provider below exempts those children, so it must be ordered first.
 - mihomo/fuckad-allow.txt: shiyi-allow as classical lines for a DIRECT
-  provider ordered before the REJECT providers. Allow entries covered by
-  shiyi-block are omitted, preserving 黑 > 白 priority.
+  provider ordered before the REJECT providers, so allow wins overlaps.
 - mihomo/fuckad-wildcard.txt: everything a domain provider cannot express,
   as classical lines: `DOMAIN-WILDCARD,pattern` for wildcard patterns
   (plus a `*.pattern` twin restoring AdGuard `||` subdomain-boundary
@@ -224,8 +223,8 @@ def mihomo_domains(src) -> tuple[list[str], dict]:
     A GOODBYEADS entry that is itself allow-matched is dropped. A strict
     parent of an allow entry is kept, relying on the allow DIRECT provider
     (ordered first) to exempt the allowed children. Shiyi block entries are
-    added after the subtraction and are kept even where they overlap the
-    allow list. Wildcard rules go to the classical list.
+    kept even where they overlap the allow list; the allow provider, ordered
+    first, exempts the overlap. Wildcard rules go to the classical list.
     """
     black, author_black, author_allow = src["black"], src["author_black"], src["author_allow"]
     allow_matcher = RuleMatcher(author_allow)
@@ -241,7 +240,7 @@ def mihomo_domains(src) -> tuple[list[str], dict]:
         "mihomo_restored_parent_domains": dropped_parents,
         "mihomo_goodbye_rules": len(black),
         "mihomo_shiyi_block_rules": len(author_black),
-        "formula": "GOODBYEADS - shiyi allow + shiyi block (full, no intersection)",
+        "formula": "(GOODBYEADS + shiyi block - shiyi allow) full, no intersection",
     }
     return result, report
 
@@ -291,38 +290,24 @@ def wildcard_patterns(src, main_domains: list[str]) -> tuple[list[str], dict]:
 def allow_lines(src) -> tuple[list[str], dict]:
     """shiyi-allow as classical lines for a DIRECT provider ordered first.
 
-    Allow entries covered by shiyi-block (equal to or under a block domain,
-    or matching a block wildcard) are omitted so 黑 keeps priority over 白,
-    per the 主 − 白 + 黑 formula. Denyallow rules become exact DOMAIN lines
-    only, since classical rules cannot express "suffix except hole"; their
-    other subdomains stay blocked by the main list.
+    Allow wins overlaps (shiyi README 放行优先), so every allow entry is
+    included. Denyallow rules become exact DOMAIN lines only, since
+    classical rules cannot express "suffix except hole"; the holes stay in
+    the main REJECT list, and other subdomains of the parent are not in the
+    main list, so they pass by default.
     """
-    author_black, author_allow = src["author_black"], src["author_allow"]
-    block_exact = {r.domain for r in author_black if not r.wildcard}
-    block_wild = [r.domain for r in author_black if r.wildcard]
-
-    def glob_match(pattern: str, host: str) -> bool:
-        expr = re.escape(pattern).replace(r"\*", ".*")
-        return re.fullmatch(expr, host, flags=re.I) is not None
-
-    def covered_by_block(domain: str) -> bool:
-        if any(part in block_exact for part in ancestors(domain)):
-            return True
-        return any(glob_match(p, domain) for p in block_wild)
-
-    lines, omitted = [], []
+    author_allow = src["author_allow"]
+    lines = []
     for r in sorted(author_allow, key=lambda r: r.domain):
         if r.wildcard:
             lines.append(f"DOMAIN-WILDCARD,{r.domain}")
             if not r.domain.startswith("*"):
                 lines.append(f"DOMAIN-WILDCARD,*.{r.domain}")
-        elif covered_by_block(r.domain):
-            omitted.append(r.domain)
         elif r.denyallow:
             lines.append(f"DOMAIN,{r.domain}")
         else:
             lines.append(f"DOMAIN-SUFFIX,{r.domain}")
-    report = {"allow_entries": len(lines), "allow_omitted_block_wins": sorted(omitted)}
+    report = {"allow_entries": len(lines)}
     return lines, report
 
 

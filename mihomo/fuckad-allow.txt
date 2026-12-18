@@ -12,6 +12,7 @@ DOMAIN-SUFFIX,api.look.163.com
 DOMAIN-SUFFIX,api.miui.security.xiaomi.com
 DOMAIN-SUFFIX,api.shouji.sogou.com
 DOMAIN-SUFFIX,apm-rum.inf.miui.com
+DOMAIN-SUFFIX,article.zlink.toutiao.com
 DOMAIN-SUFFIX,audid-api.taobao.com
 DOMAIN-SUFFIX,auni.telecome.cn
 DOMAIN-SUFFIX,auni.unioncom.cc
@@ -24,6 +25,7 @@ DOMAIN-SUFFIX,cloud.nikke-kr.com
 DOMAIN-SUFFIX,clouddrive-activity.uc.cn
 DOMAIN-SUFFIX,cnlogs.umeng.com
 DOMAIN-SUFFIX,cnlogs.umengcloud.com
+DOMAIN-SUFFIX,content-open.douyin.com
 DOMAIN-SUFFIX,cstore.koubei.com
 DOMAIN-SUFFIX,dig.bdurl.net
 DOMAIN-SUFFIX,dlswbr.baidu.com
@@ -36,6 +38,7 @@ DOMAIN-SUFFIX,errnewlog.umeng.com
 DOMAIN-SUFFIX,fc.kejiweixun.com
 DOMAIN-SUFFIX,fin-ingress-ele.aliyuncs.com
 DOMAIN-SUFFIX,game.weixin.qq.com
+DOMAIN-SUFFIX,grpc.biliapi.net
 DOMAIN-SUFFIX,hpplay.cn
 DOMAIN-SUFFIX,i.fotao9.com
 DOMAIN-SUFFIX,i.meituan.com
@@ -55,6 +58,8 @@ DOMAIN-SUFFIX,jiaoyimao.com
 DOMAIN-SUFFIX,knicks.jd.com
 DOMAIN-SUFFIX,lingxigames.com
 DOMAIN-SUFFIX,locprivate-tostc.sf-express.com
+DOMAIN-SUFFIX,log.dailygn.com
+DOMAIN-SUFFIX,log.snssdk.com
 DOMAIN-SUFFIX,logupdate.avlyun.sec.miui.com
 DOMAIN,m.sm.cn
 DOMAIN-SUFFIX,mapi.bestpay.com.cn
@@ -67,6 +72,7 @@ DOMAIN-SUFFIX,mrn.meituan.net
 DOMAIN-SUFFIX,music.apple.com
 DOMAIN-SUFFIX,nracc.ele.me
 DOMAIN-SUFFIX,order.sm.cn
+DOMAIN-SUFFIX,prod-chat-kimi.tos-cn-beijing.volces.com
 DOMAIN-SUFFIX,pull.yximgs.com
 DOMAIN-SUFFIX,px.ucweb.com
 DOMAIN-WILDCARD,quark.*
@@ -76,10 +82,13 @@ DOMAIN-SUFFIX,resolve.umeng.com
 DOMAIN-SUFFIX,retcode.taobao.com
 DOMAIN-WILDCARD,s.click.*.com
 DOMAIN-WILDCARD,*.s.click.*.com
+DOMAIN-SUFFIX,s2.kskwai.com
+DOMAIN-SUFFIX,saveu5-normal-lq.zijieapi.com
 DOMAIN-SUFFIX,sdkconf.avlyun.com
 DOMAIN-SUFFIX,second-floor-pro.pf.jd.com
 DOMAIN-SUFFIX,sfp.safe.baidu.com
 DOMAIN-SUFFIX,shopping.ele.me
+DOMAIN-SUFFIX,shouji.360.cn
 DOMAIN-SUFFIX,shuzilm.cn
 DOMAIN-SUFFIX,smartcard.apps.coloros.com
 DOMAIN-SUFFIX,snowflake.qq.com
