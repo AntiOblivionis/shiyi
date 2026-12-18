@@ -55,8 +55,8 @@ rule-providers:
     interval: 86400
 rules:
 <!-- denyallow-holes:start -->
-  - DOMAIN,adn.tapapis.cn,REJECT
-  - DOMAIN,dns.m.sm.cn,REJECT
+  - DOMAIN-SUFFIX,adn.tapapis.cn,REJECT
+  - DOMAIN-SUFFIX,dns.m.sm.cn,REJECT
 <!-- denyallow-holes:end -->
   - RULE-SET,fuckad-allow,DIRECT
   - RULE-SET,fuckad-wildcard,REJECT
