@@ -1,0 +1,77 @@
+name: Daily sync (CF DNS + mihomo provider)
+
+# Fork automation for AntiOblivionis/shiyi. Every day:
+#   1. merge upstream liuzq2002/shiyi into this fork,
+#   2. push (GOODBYEADS - shiyi-allow + shiyi-block) ∩ AWAvenue to Cloudflare,
+#   3. regenerate the full mihomo provider list at mihomo/fuckad.txt.
+# Upstream files (README, shiyi-*.txt, LICENSE) are never modified here, so
+# the upstream merge stays conflict-free.
+
+on:
+  schedule:
+    - cron: '17 3 * * *' # 11:17 Asia/Shanghai; GitHub may delay scheduled runs
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: 'Deploy to Cloudflare? (off = dry run)'
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shiyi-daily-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Sync upstream liuzq2002/shiyi
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git remote add upstream https://github.com/liuzq2002/shiyi.git
+          git fetch upstream main
+          git merge --no-edit upstream/main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Run unit tests
+        run: python -m unittest discover -s tools -v
+      - name: Compute lists; deploy to Cloudflare on schedule or when requested
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          DEPLOY: ${{ github.event_name == 'schedule' || inputs.deploy == true }}
+        run: |
+          if [ "$DEPLOY" = 'true' ] && [ -n "$CF_ACCOUNT_ID" ] && [ -n "$CF_API_TOKEN" ]; then
+            python tools/sync.py --deploy
+          else
+            if [ "$DEPLOY" = 'true' ]; then
+              echo '::warning::CF_ACCOUNT_ID / CF_API_TOKEN secrets are not set in this repo; skipping Cloudflare deploy, mihomo list still updated.'
+            fi
+            python tools/sync.py
+          fi
+      - name: Commit mihomo list and upstream merge
+        run: |
+          git add mihomo/fuckad.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "Update mihomo provider list ($(grep -c '^' mihomo/fuckad.txt) entries)"
+          fi
+          git push origin HEAD:main
+      - name: Upload evaluated CF list and audit report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: daily-sync-${{ github.run_number }}
+          path: out/
+          if-no-files-found: warn
+          retention-days: 30
